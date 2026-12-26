@@ -8,6 +8,20 @@ from app.core.profile_parser import parse_projects_text
 
 
 class ProjectParserTests(unittest.TestCase):
+    def test_parses_project_with_missing_description(self):
+        text = """## Project Title: Task Tracker
+- GitHub: https://github.com/example/task-tracker
+Tech: Python, FastAPI"""
+
+        projects = parse_projects_text(text)
+
+        self.assertEqual(len(projects), 1)
+        project = projects[0]
+        self.assertEqual(project["title"], "Task Tracker")
+        self.assertEqual(project["github"], "https://github.com/example/task-tracker")
+        self.assertEqual(project["technologies"], ["Python", "FastAPI"])
+        self.assertEqual(project["description"], "")
+
     def test_duplicate_project_titles_keep_first_and_preserve_distinct_projects(self):
         for duplicate_title in ("Task Tracker", "task tracker", "TASK TRACKER"):
             with self.subTest(duplicate_title=duplicate_title):
